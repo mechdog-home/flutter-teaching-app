@@ -1,27 +1,28 @@
 // =============================================================================
 // FILE: lib/screens/home_screen.dart
-// STEP 5: Hello World in a Box
+// STEP 6: Navigation with Side Menu (Drawer)
 // =============================================================================
-// PURPOSE: Learn visual containers - Card, Container, and padding
+// PURPOSE: Learn navigation and the Drawer widget
 //
 // WHAT WE CHANGED:
-// - Wrapped content in a Card widget
-// - Added Container for custom styling
-// - Added Padding for internal spacing
-// - Used BoxDecoration for borders and shadows
+// - Added Drawer to Scaffold (side menu)
+// - Added ListTile widgets for menu items
+// - Demonstrates Scaffold's drawer property
 //
 // LEARNING GOALS:
-// 1. Understand Card widget (Material Design container)
-// 2. Use Container for custom styling
-// 3. Apply Padding widget for internal spacing
-// 4. See how widgets nest to create layouts
+// 1. Use Drawer for side navigation
+// 2. Create ListTile menu items
+// 3. Understand Scaffold's drawer property
+// 4. Navigate between screens (set up for Step 7)
 //
-// WIDGET HIERARCHY (what we're building):
-// Card                    <- Outer container (Material Design card)
-//   └── Container         <- Custom styling (size, background)
-//         └── Padding     <- Internal spacing
-//               └── Column <- Content layout
-//                     └── [Text, SizedBox, Text]
+// DRAWER ANATOMY:
+// Drawer                    <- Side menu container
+//   └── ListView            <- Scrollable list
+//         └── DrawerHeader  <- Top section with app info
+//         └── ListTile      <- Menu item 1
+//         └── ListTile      <- Menu item 2
+//         └── Divider       <- Visual separator
+//         └── ListTile      <- Menu item 3
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -41,177 +42,241 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Teaching App'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         elevation: 4,
+        
+        // =============================================================================
+        // Leading Icon (Hamburger Menu)
+        // =============================================================================
+        // The leading widget appears at the start of the AppBar (left on LTR)
+        // When you add a Drawer to Scaffold, Flutter automatically:
+        // 1. Adds a hamburger menu icon here
+        // 2. Handles the tap to open/close the drawer
+        //
+        // LEARN: You don't need to add this manually!
+        // Scaffold automatically provides the menu icon when drawer is present.
+        // This shows how Flutter widgets work together intelligently.
       ),
 
       // =============================================================================
-      // Body with Card Container
+      // Drawer - Side Navigation Menu
+      // =============================================================================
+      // Drawer is a side panel that slides in from the edge.
+      // It's the standard navigation pattern in Material Design.
+      //
+      // COMPARE TO RAILS:
+      // - Like a sidebar navigation with links
+      // - Usually contains: logo, nav links, user info
+      // - Slides in/out on mobile, always visible on desktop
+      //
+      // LEARN: Drawer is a property of Scaffold
+      // Just setting scaffold.drawer = Drawer(...) adds the entire menu system!
+      drawer: Drawer(
+        // =============================================================================
+        // Drawer Child: ListView
+        // =============================================================================
+        // ListView is a scrollable list of widgets.
+        // We use it because the menu might have many items.
+        //
+        // LEARN: ListView vs Column
+        // - Column = fixed list, all items always in memory
+        // - ListView = scrollable, recycles items off-screen (better for long lists)
+        // - For menus with few items, either works
+        child: ListView(
+          // Remove default padding so we control spacing ourselves
+          padding: EdgeInsets.zero,
+          children: [
+            // =============================================================================
+            // DrawerHeader - Top Section
+            // =============================================================================
+            // DrawerHeader is a special container for the top of the drawer.
+            // Usually contains:
+            // - App logo or icon
+            // - App name
+            // - User info (if logged in)
+            //
+            // LEARN: This is like the sidebar header in web apps
+            // Visual branding + primary navigation context
+            DrawerHeader(
+              // Decoration controls the header's appearance
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+              ),
+              
+              // Child is the content inside the header
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // App icon in a circle
+                  CircleAvatar(
+                    radius: 32,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    child: const Icon(
+                      Icons.flutter_dash,
+                      size: 40,
+                      color: Colors.white,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 12),
+                  
+                  // App name
+                  Text(
+                    'Teaching App',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  
+                  // App subtitle/description
+                  Text(
+                    'Learn Flutter step by step',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            // =============================================================================
+            // ListTile - Menu Items
+            // =============================================================================
+            // ListTile is a Material Design list item.
+            // It's designed for rows with:
+            // - Leading icon (left)
+            // - Title text (middle)
+            // - Trailing widget (right, optional)
+            //
+            // LEARN: ListTile is the standard for menu items
+            // It handles touch feedback, accessibility, proper sizing
+            // Like <a> tags in a sidebar nav
+            
+            // Menu Item 1: Home (current screen)
+            ListTile(
+              // leading = icon on the left
+              leading: Icon(
+                Icons.home,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              
+              // title = main text
+              title: const Text('Home'),
+              
+              // selected = highlight this item (we're on Home screen)
+              selected: true,
+              
+              // onTap = what happens when user taps this item
+              onTap: () {
+                // Close the drawer first
+                Navigator.pop(context);
+                // We're already on Home, so nothing else to do
+              },
+            ),
+            
+            // Menu Item 2: Counter (links to second screen)
+            ListTile(
+              leading: Icon(
+                Icons.plus_one,
+                color: Theme.of(context).colorScheme.secondary,
+              ),
+              title: const Text('Counter'),
+              
+              onTap: () {
+                // Close the drawer
+                Navigator.pop(context);
+                
+                // Navigate to Counter screen
+                // Navigator.push adds the new screen on top of the stack
+                // We'll create CounterScreen in Step 7
+                //
+                // LEARN: Navigation in Flutter uses a stack
+                // push() = add screen to stack (go forward)
+                // pop() = remove screen from stack (go back)
+                // Like browser history: back/forward through pages
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const Placeholder(
+                      child: Text('Counter Screen - Coming in Step 7!'),
+                    ),
+                  ),
+                );
+              },
+            ),
+            
+            // Divider between sections
+            const Divider(),
+            
+            // Menu Item 3: Settings
+            ListTile(
+              leading: const Icon(Icons.settings),
+              title: const Text('Settings'),
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Navigate to Settings screen
+              },
+            ),
+            
+            // Menu Item 4: About
+            ListTile(
+              leading: const Icon(Icons.info),
+              title: const Text('About'),
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Show About dialog
+              },
+            ),
+          ],
+        ),
+      ),
+
+      // =============================================================================
+      // Body - Same as Step 5
       // =============================================================================
       body: Center(
-        // =============================================================================
-        // Card - Material Design Container
-        // =============================================================================
-        // Card is a Material Design component that provides:
-        // - Elevated surface (shadow underneath)
-        // - Rounded corners (border radius)
-        // - Default background color from theme
-        // - Visual separation from background
-        //
-        // COMPARE TO RAILS/CSS:
-        // - Like a Bootstrap card or Tailwind card
-        // - class="card shadow rounded"
-        //
-        // LEARN: Card is a convenience wrapper
-        // You could build the same thing with Container + BoxDecoration,
-        // but Card gives you Material Design defaults.
         child: Card(
-          // =============================================================================
-          // Card Properties
-          // =============================================================================
-          // elevation = shadow depth (0 = flat, 4 = standard, 8 = floating)
-          // Higher elevation = more prominent shadow
           elevation: 8,
-          
-          // margin = space AROUND the card (external spacing)
-          // EdgeInsets.all(16) = 16 pixels on all sides
-          // Like CSS: margin: 16px;
           margin: const EdgeInsets.all(16),
-          
-          // shape = border shape
-          // RoundedRectangleBorder gives rounded corners
-          // StadiumBorder would give pill shape
-          // CircleBorder would give a circle
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),  // 16px radius corners
+            borderRadius: BorderRadius.circular(16),
           ),
-          
-          // =============================================================================
-          // Child: The Content Inside the Card
-          // =============================================================================
-          // Card takes ONE child widget.
-          // We use Container to add custom styling and sizing.
           child: Container(
-            // =============================================================================
-            // Container - The Swiss Army Knife of Widgets
-            // =============================================================================
-            // Container can do ALMOST anything:
-            // - Set size (width, height)
-            // - Add padding (internal spacing)
-            // - Add margin (external spacing)
-            // - Set background color
-            // - Add borders
-            // - Add shadows
-            // - Clip content
-            // - Transform (rotate, scale)
-            //
-            // LEARN: Container is powerful but heavier than specific widgets
-            // Use specific widgets when possible:
-            // - Padding widget instead of Container(padding: ...)
-            // - Center widget instead of Container(alignment: Alignment.center)
-            // But Container is great when you need multiple properties.
-            
-            // Width and height
-            // We set a minimum width so the card looks good even with short text
-            // double.infinity would stretch to fill available space
-            width: 300,  // Fixed width in logical pixels
-            
-            // =============================================================================
-            // Padding - Internal Spacing
-            // =============================================================================
-            // padding = space INSIDE the container (around the content)
-            // Like CSS: padding: 32px;
-            //
-            // EdgeInsets variations:
-            // - EdgeInsets.all(16)       = same on all sides
-            // - EdgeInsets.only(left: 8) = only specific sides
-            // - EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-            // - EdgeInsets.fromLTRB(16, 8, 16, 8) = left, top, right, bottom
+            width: 300,
             padding: const EdgeInsets.all(32),
-            
-            // =============================================================================
-            // BoxDecoration - Advanced Styling
-            // =============================================================================
-            // BoxDecoration lets you customize the container's appearance:
-            // - color: background color
-            // - border: outline border
-            // - borderRadius: rounded corners
-            // - boxShadow: drop shadows
-            // - gradient: color gradients
-            // - image: background image
-            //
-            // LEARN: decoration is how you add visual styling in Flutter
-            // It's like the style attribute in HTML/CSS
             decoration: BoxDecoration(
-              // Background color with transparency
-              // Colors.blue.withOpacity(0.1) = 10% opacity blue
-              // This creates a subtle tinted background
               color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
-              
-              // Border around the container
               border: Border.all(
                 color: Theme.of(context).colorScheme.primary,
                 width: 2,
               ),
-              
-              // Rounded corners inside the container
-              // (Card has rounded corners outside, this rounds the inner content)
               borderRadius: BorderRadius.circular(12),
             ),
-            
-            // =============================================================================
-            // Child: The Actual Content
-            // =============================================================================
-            // This is the Column with our text widgets.
-            // It's nested inside: Card → Container → [Padding is implicit in padding property]
             child: Column(
-              // mainAxisSize controls how much space Column takes
-              // .min = only take space needed for children
-              // .max = expand to fill available space (default)
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // =============================================================================
-                // Icon - Visual Element
-                // =============================================================================
-                // Added an icon to make the card more interesting
-                // Icons.flutter_dash is the Flutter mascot icon
                 Icon(
                   Icons.flutter_dash,
                   size: 64,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                
                 const SizedBox(height: 16),
-                
-                // Heading text
                 Text(
                   'Hello, World!',
                   style: Theme.of(context).textTheme.headlineMedium,
                   textAlign: TextAlign.center,
                 ),
-                
                 const SizedBox(height: 8),
-                
-                // Subtitle text
                 Text(
                   'Welcome to Flutter!',
                   style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
-                
                 const SizedBox(height: 24),
-                
-                // =============================================================================
-                // Divider - Visual Separator
-                // =============================================================================
-                // Divider creates a horizontal line
-                // Like <hr> in HTML
                 const Divider(),
-                
                 const SizedBox(height: 16),
-                
-                // Footer text
                 Text(
-                  'Step 5: Card & Container',
+                  'Step 6: Navigation',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Theme.of(context).colorScheme.secondary,
                   ),
@@ -231,34 +296,36 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // =============================================================================
-// CHECKPOINT: Step 5 Complete - Box Layout
+// CHECKPOINT: Step 6 Complete - Navigation
 // =============================================================================
 // YOU SHOULD NOW UNDERSTAND:
-// ✓ Card widget for elevated containers
-// ✓ Container for custom sizing and styling
-// ✓ Padding (internal spacing) vs Margin (external spacing)
-// ✓ BoxDecoration for borders, colors, and advanced styling
-// ✓ How widgets nest to create complex layouts
+// ✓ Drawer widget for side navigation
+// ✓ ListView for scrollable lists
+// ✓ DrawerHeader for menu branding
+// ✓ ListTile for menu items
+// ✓ Navigator.push() for screen navigation
+// ✓ How Scaffold integrates drawer automatically
 //
 // WIDGETS INTRODUCED:
-// - Card (Material Design container with shadow)
-// - Container (swiss army knife widget)
-// - Padding (spacing widget - also a property)
-// - Icon (visual symbol)
-// - Divider (horizontal separator)
+// - Drawer (side menu container)
+// - ListView (scrollable list)
+// - DrawerHeader (menu header section)
+// - ListTile (menu item row)
+// - CircleAvatar (circular image/icon)
+// - Placeholder (temporary widget)
 //
 // KEY CONCEPTS:
-// - Widgets nest inside each other (parent → child)
-// - Card provides Material Design defaults
-// - Container is powerful but specific widgets are preferred
-// - EdgeInsets controls spacing
+// - Drawer slides in from side
+// - Scaffold automatically adds hamburger menu
+// - Navigator manages screen stack
+// - ListTile = standard menu item pattern
 //
 // TRY THIS:
-// 1. Change elevation to 0 (flat) or 16 (very raised)
-// 2. Change Card margin to EdgeInsets.all(32)
-// 3. Change Container color to Colors.green.withOpacity(0.2)
-// 4. Change borderRadius to BorderRadius.circular(32) for rounder corners
+// 1. Tap the hamburger menu (top-left) to open drawer
+// 2. Tap "Counter" to see navigation (shows placeholder)
+// 3. Add another ListTile to the menu
+// 4. Change the DrawerHeader color
 //
-// IF STUCK: git checkout step-05-box-layout
-// NEXT: Step 6 - Add navigation with menu
+// IF STUCK: git checkout step-06-navigation
+// NEXT: Step 7 - Create actual Counter screen with + and - buttons
 // =============================================================================
