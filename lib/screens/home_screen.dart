@@ -26,6 +26,7 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
+import 'package:flutter_teaching_app/screens/counter_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -187,7 +188,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 
                 // Navigate to Counter screen
                 // Navigator.push adds the new screen on top of the stack
-                // We'll create CounterScreen in Step 7
                 //
                 // LEARN: Navigation in Flutter uses a stack
                 // push() = add screen to stack (go forward)
@@ -196,9 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const Placeholder(
-                      child: Text('Counter Screen - Coming in Step 7!'),
-                    ),
+                    builder: (context) => const CounterScreen(),
                   ),
                 );
               },
